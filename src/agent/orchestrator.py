@@ -1,7 +1,14 @@
 """核心编排器 — 串联全部技能模块与流水线."""
 
+import sys
+import os
 from dataclasses import dataclass, field
 from typing import Any, Optional
+
+# 确保 src 在 path 中
+_src = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _src not in sys.path:
+    sys.path.insert(0, _src)
 
 from .config import AgentConfig
 
@@ -19,7 +26,7 @@ class Context:
     params: dict = field(default_factory=dict)        # Step1 产出
     outline: dict = field(default_factory=dict)        # Step2 产出
     slide_contents: list = field(default_factory=list) # Step3 产出
-    pptx_object: Any = None                            # Step4+ 操作的 PPTX 对象
+    pptx_builder: Any = None                            # Step4+ 操作的 Builder
     metadata: dict = field(default_factory=dict)       # 元信息
 
     # 控制标记
@@ -49,19 +56,7 @@ class PPTAgent:
         style: Optional[str] = None,
         **kwargs,
     ) -> Context:
-        """执行完整的 PPT 生成流水线.
-
-        Args:
-            topic: PPT 主题/标题
-            scenario: 场景类型
-            page_count: 目标页数
-            style: 视觉风格
-            **kwargs: 其他自定义参数
-
-        Returns:
-            Context: 包含完整生成结果的上下文对象
-        """
-        # 初始化上下文
+        """执行完整的 PPT 生成流水线."""
         self.context = Context(
             topic=topic,
             scenario=scenario or self.config.scenario,
@@ -76,25 +71,12 @@ class PPTAgent:
             print(f"   页数: {self.context.page_count}")
             print(f"   风格: {self.context.style}")
 
-        # Step 1: 需求分析
         self._run_step1()
-
-        # Step 2: 大纲构建
         self._run_step2()
-
-        # Step 3: 内容生成
         self._run_step3()
-
-        # Step 4: 格式排版
         self._run_step4()
-
-        # Step 5: 视觉设计
         self._run_step5()
-
-        # Step 6: 细节精修
         self._run_step6()
-
-        # Step 7: 合规交付
         self._run_step7()
 
         if self.config.verbose:
@@ -102,48 +84,117 @@ class PPTAgent:
 
         return self.context
 
-    # ─── 各步骤占位实现 ───
+    # ─── 各步骤 ───
 
     def _run_step1(self):
         """需求理解与结构分析."""
         self.context.current_step = 1
         if self.config.verbose:
             print(f"  [Step 1/7] 需求分析中...")
-        self.context.params = {
-            "topic": self.context.topic,
-            "scenario": self.context.scenario,
-            "page_count": self.context.page_count,
-            "style": self.context.style,
-            "confirmed": True,
-        }
+        from skills.skill1_topic_analysis import Skill1TopicAnalysis
+        skill = Skill1TopicAnalysis()
+        skill.analyze(self.context)
+        skill.execute(self.context)
+        self.context.params = self.context.params or {"confirmed": True}
 
     def _run_step2(self):
         """大纲架构构建."""
         self.context.current_step = 2
         if self.config.verbose:
             print(f"  [Step 2/7] 大纲构建中...")
-        self.context.outline = {
-            "sections": [],
-            "total_pages": self.context.page_count,
-        }
+        from skills.skill2_outline_builder import Skill2OutlineBuilder
+        skill = Skill2OutlineBuilder()
+        skill.analyze(self.context)
+        skill.execute(self.context)
 
     def _run_step3(self):
         """逐页内容生成."""
         self.context.current_step = 3
         if self.config.verbose:
             print(f"  [Step 3/7] 内容生成中...")
+        # 基于 outline 生成模拟内容
+        outline = self.context.outline
+        slide_contents = []
+        sections = outline.get("sections", [])
+        for sec in sections:
+            slide = {
+                "title": sec.get("title", "无标题"),
+                "type": sec.get("type", "section"),
+                "body": [
+                    f"本节主题：{sec.get('title', '')}",
+                    f"场景类型：{self.context.scenario}",
+                    f"风格主题：{self.context.style}",
+                ],
+            }
+            slide_contents.append(slide)
+        self.context.slide_contents = slide_contents
 
     def _run_step4(self):
-        """全局格式统一排版."""
+        """全局格式排版 — 用 python-pptx 创建 PPTX."""
         self.context.current_step = 4
         if self.config.verbose:
             print(f"  [Step 4/7] 格式排版中...")
+
+        from pptx import Presentation
+        from pptx.util import Inches, Pt, Emu
+
+        prs = Presentation()
+        prs.slide_width = Emu(9144000)   # 10 inches
+        prs.slide_height = Emu(6858000)  # 7.5 inches
+
+        # 用空白布局
+        blank_layout = prs.slide_layouts[6]  # blank
+
+        for slide_data in self.context.slide_contents:
+            slide = prs.slides.add_slide(blank_layout)
+
+            # 标题
+            title_text = slide_data.get("title", "")
+            if title_text:
+                left = Inches(0.8)
+                top = Inches(0.4)
+                width = Inches(8.5)
+                height = Inches(1.0)
+                txBox = slide.shapes.add_textbox(left, top, width, height)
+                tf = txBox.text_frame
+                tf.word_wrap = True
+                p = tf.paragraphs[0]
+                p.text = title_text
+                p.font.size = Pt(28)
+                p.font.bold = True
+                p.font.name = "Arial"
+
+            # 正文
+            body_lines = slide_data.get("body", [])
+            if body_lines:
+                left = Inches(1.0)
+                top = Inches(1.8)
+                width = Inches(8.0)
+                height = Inches(5.0)
+                txBox = slide.shapes.add_textbox(left, top, width, height)
+                tf = txBox.text_frame
+                tf.word_wrap = True
+                for i, line in enumerate(body_lines):
+                    if i == 0:
+                        p = tf.paragraphs[0]
+                    else:
+                        p = tf.add_paragraph()
+                    p.text = line
+                    p.font.size = Pt(16)
+                    p.font.name = "Arial"
+                    p.space_after = Pt(8)
+
+        self.context.pptx_builder = prs
 
     def _run_step5(self):
         """全案视觉设计."""
         self.context.current_step = 5
         if self.config.verbose:
             print(f"  [Step 5/7] 视觉设计中...")
+        from skills.skill5_visual_design import Skill5VisualDesign
+        skill = Skill5VisualDesign()
+        skill.analyze(self.context)
+        skill.execute(self.context)
 
     def _run_step6(self):
         """细节全面检查校准."""
@@ -158,15 +209,13 @@ class PPTAgent:
             print(f"  [Step 7/7] 生成交付文档...")
 
     def save(self, filepath: str) -> str:
-        """导出最终 PPTX 文件.
-
-        Args:
-            filepath: 输出路径
-
-        Returns:
-            str: 实际保存的文件路径
-        """
-        # 占位：实际实现中保存 PPTX
+        """导出最终 PPTX 文件."""
+        import os
+        prs = self.context.pptx_builder
+        if prs is None:
+            raise RuntimeError("未生成 PPTX，请先调用 run()")
+        os.makedirs(os.path.dirname(filepath) or ".", exist_ok=True)
+        prs.save(filepath)
         if self.config.verbose:
             print(f"💾 已保存至: {filepath}")
         return filepath
