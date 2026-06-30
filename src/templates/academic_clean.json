@@ -1,0 +1,33 @@
+{
+  "name": "学术简约",
+  "description": "适合学术答辩、论文汇报、研究成果展示",
+  "colors": {
+    "primary": "#1A365D",
+    "secondary": "#2B6CB0",
+    "accent": "#C53030",
+    "background": "#FFFFFF",
+    "text": "#1A202C",
+    "text_secondary": "#718096"
+  },
+  "fonts": {
+    "cn": "思源宋体",
+    "en": "Georgia",
+    "title_size": 32,
+    "subtitle_size": 22,
+    "body_size": 16,
+    "note_size": 12
+  },
+  "layout": {
+    "line_spacing": 1.6,
+    "paragraph_spacing": 14,
+    "margin_top": 2.54,
+    "margin_bottom": 2.54,
+    "margin_left": 3.18,
+    "margin_right": 3.18
+  },
+  "decorations": {
+    "use_accent_line": true,
+    "use_section_divider": true,
+    "page_number_style": "bottom-right"
+  }
+}

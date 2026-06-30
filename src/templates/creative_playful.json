@@ -1,0 +1,34 @@
+{
+  "name": "创意活泼",
+  "description": "适合创意提案、团队活动、校园展示",
+  "colors": {
+    "primary": "#6B46C1",
+    "secondary": "#ED64A6",
+    "accent": "#F6AD55",
+    "background": "#FFFBEB",
+    "text": "#2D3748",
+    "text_secondary": "#718096"
+  },
+  "fonts": {
+    "cn": "造字工房悦黑",
+    "en": "Poppins",
+    "title_size": 36,
+    "subtitle_size": 24,
+    "body_size": 16,
+    "note_size": 12
+  },
+  "layout": {
+    "line_spacing": 1.6,
+    "paragraph_spacing": 14,
+    "margin_top": 2.0,
+    "margin_bottom": 2.0,
+    "margin_left": 2.5,
+    "margin_right": 2.5
+  },
+  "decorations": {
+    "use_accent_line": false,
+    "use_section_divider": true,
+    "use_rounded_corners": true,
+    "page_number_style": "bottom-center"
+  }
+}

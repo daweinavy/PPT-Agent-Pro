@@ -1,0 +1,33 @@
+{
+  "name": "企业正式",
+  "description": "适合企业汇报、商务演示、项目路演",
+  "colors": {
+    "primary": "#1E3A5F",
+    "secondary": "#3182CE",
+    "accent": "#DD6B20",
+    "background": "#F7FAFC",
+    "text": "#2D3748",
+    "text_secondary": "#A0AEC0"
+  },
+  "fonts": {
+    "cn": "微软雅黑",
+    "en": "Arial",
+    "title_size": 30,
+    "subtitle_size": 20,
+    "body_size": 16,
+    "note_size": 12
+  },
+  "layout": {
+    "line_spacing": 1.4,
+    "paragraph_spacing": 10,
+    "margin_top": 2.54,
+    "margin_bottom": 2.54,
+    "margin_left": 3.18,
+    "margin_right": 3.18
+  },
+  "decorations": {
+    "use_accent_line": true,
+    "use_section_divider": true,
+    "page_number_style": "bottom-right"
+  }
+}

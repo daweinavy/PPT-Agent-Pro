@@ -1,0 +1,34 @@
+{
+  "name": "科技深色",
+  "description": "适合科技产品发布、技术分享、黑客松演示",
+  "colors": {
+    "primary": "#1E5BCA",
+    "secondary": "#22C55E",
+    "accent": "#38BDF8",
+    "background": "#0A0A1A",
+    "text": "#E6EDF3",
+    "text_secondary": "#8B949E"
+  },
+  "fonts": {
+    "cn": "微软雅黑",
+    "en": "Inter",
+    "title_size": 34,
+    "subtitle_size": 24,
+    "body_size": 16,
+    "note_size": 12
+  },
+  "layout": {
+    "line_spacing": 1.5,
+    "paragraph_spacing": 12,
+    "margin_top": 2.0,
+    "margin_bottom": 2.0,
+    "margin_left": 3.0,
+    "margin_right": 3.0
+  },
+  "decorations": {
+    "use_accent_line": true,
+    "use_section_divider": false,
+    "use_neon_glow": true,
+    "page_number_style": "bottom-center"
+  }
+}
